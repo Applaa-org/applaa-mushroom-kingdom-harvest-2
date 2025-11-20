@@ -1,0 +1,25 @@
+[gd_scene load_steps=2 format=3 uid="uid://c36nnruag0njc80wnpvi1p"]
+
+[ext_resource type="Script" path="res://Loader.gd" id="1"]
+
+[node name="Main" type="Node2D"]
+camera/path = NodePath("Camera2D")
+[node name="Root" type="Node2D"]
+position = Vector2(0, 0)
+	[node name="Forest Farmer" type="CharacterBody2D"]
+	position = Vector2(100, 300)
+		[node name="Sprite2D" type="Sprite2D"]
+		position = Vector2(0, 0)
+		texture = ""
+	[node name="Camera" type="Camera2D"]
+	position = Vector2(0, 0)
+	[node name="Pest Bug" type="CharacterBody2D"]
+	position = Vector2(300, 300)
+		[node name="Sprite2D" type="Sprite2D"]
+		position = Vector2(0, 0)
+		texture = ""
+	[node name="Weed Cluster" type="CharacterBody2D"]
+	position = Vector2(400, 300)
+		[node name="Sprite2D" type="Sprite2D"]
+		position = Vector2(0, 0)
+		texture = ""
