@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Whispering Woods Farm</title>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c59 100%); /* Cozy forest greens */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e8f5e8;
+        }
+        #gameContainer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        #gameCanvas {
+            border: 3px solid #a8e6cf;
+            border-radius: 12px;
+            background: #2d5016; /* Forest floor */
+            box-shadow: 0 6px 25px rgba(168, 230, 207, 0.4);
+            display: block;
+            margin: 20px auto;
+            cursor: pointer;
+        }
+        h1 {
+            color: #ffd700; /* Golden cozy title */
+            margin-bottom: 15px;
+            font-size: 32px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .info {
+            color: #d4f4d4;
+            font-size: 16px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .controls {
+            margin-top: 15px;
+            color: #b8e6b8;
+            font-size: 14px;
+        }
+        .score {
+            color: #ffeb3b;
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        .quests {
+            color: #ff9800;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        #startScreen, #victoryScreen, #defeatScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(45, 80, 22, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        #startScreen h2, #victoryScreen h2, #defeatScreen h2 {
+            color: #ffd700;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        #startScreen p, #victoryScreen p, #defeatScreen p {
+            color: #e8f5e8;
+            font-size: 18px;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+        .button {
+            background: linear-gradient(135deg, #a8e6cf, #dcedc1);
+            color: #2d5016;
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 10px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(168, 230, 207, 0.4);
+        }
+        .button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(168, 230, 207, 0.6);
+        }
+        #status {
+            margin-top: 10px;
+            color: #ffeb3b;
+            font-size: 14px;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🌟 Whispering Woods Farm 🌟</h1>
+        <div class="info">In a magical forest, talking mushrooms seek your help to restore their enchanted land. Plant whimsical crops, befriend cute creatures, complete heartwarming quests, and decorate your cozy farm!</div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div class="score">Score: <span id="score">0</span></div>
+        <div class="quests">Quests: <span id="quests">0/5</span></div>
+        <div class="controls">
+            WASD to move • SPACE to plant/befriend/harvest/weed • LEFT MOUSE to decorate
+        </div>
+        <div id="status" style="color: #ffeb3b; font-size: 14px;">Cozy farming adventure awaits! 💚</div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="startScreen">
+        <h2>🌱 Welcome to Whispering Woods Farm! 🌱</h2>
+        <p>In a magical forest, talking mushrooms need your help to restore their land!<br><br>
+        How to Play:<br>
+        • Use <strong>WASD</strong> to move your cozy farmer around the enchanted woods.<br>
+        • Press <strong>SPACE</strong> to plant mushroom crops, befriend mushrooms, harvest ready crops, or clear weeds.<br>
+        • Click <strong>LEFT MOUSE</strong> to place decorations and beautify your farm.<br>
+        • Complete 5 quests to restore the land and win hearts!<br><br>
+        Experience the cozy joy of farming and friendship. Let's grow magic together! 💚</p>
+        <button class="button" onclick="startGame()">Start Your Adventure</button>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victoryScreen" class="hidden">
+        <h2>🎉 Congratulations! 🎉</h2>
+        <p>The forest is restored, and your mushroom friends are overjoyed!<br><br>
+        Final Score: <span id="finalScore">0</span><br>
+        You completed all quests with heartwarming success! 💖</p>
+        <button class="button" onclick="restartGame()">Restart Farm</button>
+        <button class="button" onclick="nextLevel()">Next Adventure</button>
+        <button class="button" onclick="showStartScreen()">Main Menu</button>
+    </div>
+
+    <!-- Defeat Screen -->
+    <div id="defeatScreen" class="hidden">
+        <h2>🌱 Oh No! 🌱</h2>
+        <p id="defeatMessage">Crops wilted! The mushrooms are sad, but don't worry – you can try again!<br><br>
+        Final Score: <span id="defeatScore">0</span><br>
+        Your farm efforts were still cozy and kind. 🌟</p>
+        <button class="button" onclick="restartGame()">Try Again</button>
+        <button class="button" onclick="showStartScreen()">Main Menu</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const questsElement = document.getElementById('quests');
+        const startScreen = document.getElementById('startScreen');
+        const victoryScreen = document.getElementById('victoryScreen');
+        const defeatScreen = document.getElementById('defeatScreen');
+        const finalScoreEl = document.getElementById('finalScore');
+        const defeatScoreEl = document.getElementById('defeatScore');
+        const defeatMessageEl = document.getElementById('defeatMessage');
+
+        // Game state
+        let gameState = 'start'; // start, playing, victory, defeat
+        let score = 0;
+        let completedQuests = 0;
+        const totalQuests = 5;
+        let cropsPlanted = 0;
+        let mushroomsBefriended = 0;
+        let decorationsPlaced = 0;
+        let weedsRemoved = 0;
+        let cropsHarvested = 0;
+
+        // Quests simulation
+        let quests = [
+            {id: 1, type: 'plant_crops', target: 3, current: 0, completed: false},
+            {id: 2, type: 'befriend_mushrooms', target: 1, current: 0, completed: false},
+            {id: 3, type: 'remove_weeds', target: 2, current: 0, completed: false},
+            {id: 4, type: 'place_decorations', target: 4, current: 0, completed: false},
+            {id: 5, type: 'harvest_crops', target: 0, current: 0, completed: false} // All planted
+        ];
+
+        const canvasWidth = 800;
+        const canvasHeight = 600;
+
+        // Player
+        let player = {
+            x: 100,
+            y: 300,
+            width: 32,
+            height: 32,
+            speed: 3,
+            color: '#ffdab9' // Peachy cozy farmer
+        };
+
+        // Farm elements
+        let cropInstances = []; // {x, y, grown: false, harvested: false}
+        let mushroomInstances = []; // {x, y, befriended: false}
+        let decorationInstances = []; // {x, y}
+        let weedInstances = []; // {x, y}
+
+        // Keys and mouse
+        let keys = {};
+        let mouseClicked = false;
+
+        // Cozy growth timer
+        let growthTimer = 0;
+        const growthTime = 300; // ~5 seconds at 60fps
+
+        // Initial elements
+        function initElements() {
+            // 2 weeds
+            for (let i = 0; i < 2; i++) {
+                weedInstances.push({x: Math.random() * 600 + 100, y: Math.random() * 300 + 200});
+            }
+            // 1 mushroom
+            mushroomInstances.push({x: 400, y: 300, befriended: false});
+        }
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === ' ') {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        canvas.addEventListener('click', (e) => {
+            if (gameState !== 'playing') return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            placeDecoration(mouseX, mouseY);
+        });
+
+        function startGame() {
+            gameState = 'playing';
+            startScreen.classList.add('hidden');
+            score = 0;
+            completedQuests = 0;
+            cropsPlanted = 0;
+            mushroomsBefriended = 0;
+            decorationsPlaced = 0;
+            weedsRemoved = 0;
+            cropsHarvested = 0;
+            quests.forEach(q => { q.current = 0; q.completed = false; });
+            cropInstances = [];
+            mushroomInstances = [{x: 400, y: 300, befriended: false}];
+            decorationInstances = [];
+            weedInstances = [];
+            for (let i = 0; i < 2; i++) {
+                weedInstances.push({x: Math.random() * 600 + 100, y: Math.random() * 300 + 200});
+            }
+            player.x = 100;
+            player.y = 300;
+            growthTimer = 0;
+            initElements();
+            updateUI();
+        }
+
+        function showStartScreen() {
+            gameState = 'start';
+            startScreen.classList.remove('hidden');
+            victoryScreen.classList.add('hidden');
+            defeatScreen.classList.add('hidden');
+        }
+
+        function showVictory() {
+            gameState = 'victory';
+            finalScoreEl.textContent = score;
+            victoryScreen.classList.remove('hidden');
+        }
+
+        function showDefeat(reason = 'Crops wilted!') {
+            gameState = 'defeat';
+            defeatScoreEl.textContent = score;
+            defeatMessageEl.innerHTML = `🌱 Oh no! ${reason}<br>The mushrooms are sad, but don't worry – you can try again!<br><br>Final Score: ${score}<br>Your farm efforts were still cozy and kind. 🌟`;
+            defeatScreen.classList.remove('hidden');
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function nextLevel() {
+            // Placeholder
+            alert('Next cozy adventure unlocked! Restarting for now.');
+            restartGame();
+        }
+
+        function update() {
+            if (gameState !== 'playing') return;
+
+            // Movement
+            let vx = 0, vy = 0;
+            if (keys['w'] || keys['arrowup']) vy -= player.speed;
+            if (keys['s'] || keys['arrowdown']) vy += player.speed;
+            if (keys['a'] || keys['arrowleft']) vx -= player.speed;
+            if (keys['d'] || keys['arrowright']) vx += player.speed;
+
+            player.x += vx;
+            player.y += vy;
+
+            // Boundaries
+            player.x = Math.max(0, Math.min(canvasWidth - player.width, player.x));
+            player.y = Math.max(0, Math.min(canvasHeight - player.height, player.y));
+
+            // Space interaction
+            if (keys[' ']) {
+                interactAt(player.x + player.width / 2, player.y + player.height / 2);
+                keys[' '] = false; // Prevent hold
+            }
+
+            // Growth timer
+            growthTimer++;
+            if (growthTimer > growthTime) {
+                cropInstances.forEach(crop => { if (!crop.grown) crop.grown = true; });
+                growthTimer = 0;
+            }
+
+            // Check win
+            if (completedQuests >= totalQuests) {
+                showVictory();
+            }
+
+            // Simple defeat: if no progress after time (cozy soft fail)
+            // Placeholder: random chance for defeat after 30s
+        }
+
+        function interactAt(x, y) {
+            const interactRange = 50;
+
+            // Harvest grown crops
+            for (let i = cropInstances.length - 1; i >= 0; i--) {
+                const crop = cropInstances[i];
+                if (Math.hypot(x - crop.x, y - crop.y) < interactRange && crop.grown && !crop.harvested) {
+                    cropInstances.splice(i, 1);
+                    cropsHarvested++;
+                    score += 20;
+                    updateQuest('harvest_crops', 1);
+                    updateUI();
+                    return;
+                }
+            }
+
+            // Befriend mushrooms
+            for (let mush of mushroomInstances) {
+                if (Math.hypot(x - mush.x, y - mush.y) < interactRange && !mush.befriended) {
+                    mush.befriended = true;
+                    mushroomsBefriended++;
+                    score += 50;
+                    updateQuest('befriend_mushrooms', 1);
+                    updateUI();
+                    return;
+                }
+            }
+
+            // Remove weeds
+            for (let i = weedInstances.length - 1; i >= 0; i--) {
+                const weed = weedInstances[i];
+                if (Math.hypot(x - weed.x, y - weed.y) < interactRange) {
+                    weedInstances.splice(i, 1);
+                    weedsRemoved++;
+                    score += 15;
+                    updateQuest('remove_weeds', 1);
+                    updateUI();
+                    return;
+                }
+            }
+
+            // Plant crop (if on farm ground, y > 200)
+            if (y > 200) {
+                cropInstances.push({x: x, y: y, grown: false, harvested: false});
+                cropsPlanted++;
+                score += 10;
+                updateQuest('plant_crops', 1);
+                updateUI();
+            }
+        }
+
+        function placeDecoration(x, y) {
+            decorationInstances.push({x: x, y: y});
+            decorationsPlaced++;
+            score += 20;
+            updateQuest('place_decorations', 1);
+            updateUI();
+        }
+
+        function updateQuest(type, increment) {
+            for (let q of quests) {
+                if (q.type === type) {
+                    q.current += increment;
+                    if (!q.completed && (q.target === 0 || q.current >= q.target)) { // For harvest, target all
+                        q.completed = true;
+                        completedQuests++;
+                        score += 100;
+                    }
+                    // Special for harvest quest
+                    if (type === 'harvest_crops' && cropsHarvested >= cropsPlanted && quests[4].current < 1) {
+                        quests[4].completed = true;
+                        completedQuests++;
+                        score += 100;
+                    }
+                    break;
+                }
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            scoreElement.textContent = score;
+            questsElement.textContent = `${completedQuests}/${totalQuests}`;
+        }
+
+        function drawCozyBackground() {
+            // Forest background gradient
+            const grad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+            grad.addColorStop(0, '#4a7c59');
+            grad.addColorStop(1, '#2d5016');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+            // Twinkling lights (cozy magic)
+            ctx.fillStyle = 'rgba(255, 215, 0, 0.3)';
+            for (let i = 0; i < 20; i++) {
+                const lx = Math.random() * canvasWidth;
+                const ly = Math.random() * canvasHeight / 2;
+                ctx.beginPath();
+                ctx.arc(lx, ly, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawPlayer() {
+            // Cute farmer: circle head, body, hat
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            // Hat
+            ctx.fillStyle = '#8b4513';
+            ctx.fillRect(player.x + 4, player.y - 8, player.width - 8, 8);
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(player.x + 8, player.y + 8, 2, 2);
+            ctx.fillRect(player.x + 22, player.y + 8, 2, 2);
+        }
+
+        function drawCrop(crop) {
+            // Mushroom crop: stem and cap
+            ctx.fillStyle = crop.grown ? '#ff69b4' : '#90ee90'; // Pink grown, green young
+            ctx.fillRect(crop.x - 8, crop.y, 16, 20); // Stem
+            ctx.beginPath();
+            ctx.arc(crop.x, crop.y - 5, 12, 0, Math.PI * 2);
+            ctx.fill(); // Cap
+            if (crop.grown) {
+                // Glow
+                ctx.shadowColor = '#ff69b4';
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawMushroom(mush) {
+            // Talking mushroom: cap, eyes, smile
+            ctx.fillStyle = mush.befriended ? '#dda0dd' : '#9370db'; // Plum colors
+            ctx.beginPath();
+            ctx.arc(mush.x, mush.y - 10, 15, 0, Math.PI * 2);
+            ctx.fill(); // Cap
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(mush.x - 5, mush.y, 10, 15); // Stem
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(mush.x - 5, mush.y - 5, 2, 0, Math.PI * 2);
+            ctx.arc(mush.x + 5, mush.y - 5, 2, 0, Math.PI * 2);
+            ctx.fill();
+            // Smile if befriended
+            if (mush.befriended) {
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(mush.x, mush.y + 5, 4, 0, Math.PI);
+                ctx.stroke();
+                // Heart
+                ctx.fillStyle = '#ff69b4';
+                ctx.fillRect(mush.x - 2, mush.y + 10, 4, 4);
+            }
+        }
+
+        function drawDecoration(decor) {
+            // Flower pot: simple flower
+            ctx.fillStyle = '#ffdbac';
+            ctx.fillRect(decor.x - 6, decor.y, 12, 8); // Pot
+            ctx.fillStyle = '#ff1493';
+            ctx.beginPath();
+            ctx.arc(decor.x, decor.y - 5, 6, 0, Math.PI * 2);
+            ctx.fill(); // Flower
+        }
+
+        function drawWeed(weed) {
+            // Weed cluster: spiky but cute
+            ctx.fillStyle = '#8b4513';
+            ctx.fillRect(weed.x - 5, weed.y, 10, 15); // Stem
+            ctx.fillStyle = '#228b22';
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(weed.x, weed.y + i * 5);
+                ctx.lineTo(weed.x + 10, weed.y + i * 5 - 5);
+                ctx.lineTo(weed.x + 10, weed.y + i * 5 + 5);
+                ctx.fill();
+            }
+        }
+
+        function render() {
+            drawCozyBackground();
+
+            // Draw elements
+            cropInstances.forEach(drawCrop);
+            mushroomInstances.forEach(drawMushroom);
+            decorationInstances.forEach(drawDecoration);
+            weedInstances.forEach(drawWeed);
+
+            drawPlayer();
+
+            // UI overlay (score already in HTML)
+        }
+
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Init
+        initElements();
+        updateUI();
+        gameLoop();
+
+        console.log('🌱 Cozy Whispering Woods Farm preview loaded! Genre: Farming/Cozy 💚');
+    </script>
+</body>
+</html>
