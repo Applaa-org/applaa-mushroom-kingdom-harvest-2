@@ -1,0 +1,352 @@
+{
+  "game": {
+    "name": "Whispering Woods Farm",
+    "type": "2D",
+    "description": "In a magical forest, befriend talking mushrooms and restore their enchanted land by planting crops, completing quests, and decorating your cozy farm in this heartwarming farming adventure.",
+    "genre": "farming-cozy",
+    "version": "1.0.0",
+    "winCondition": "complete_all_quests",
+    "loseCondition": "crops_wilt_or_quests_fail",
+    "scoring": {
+      "pointsPerCropPlanted": 10,
+      "pointsPerBefriend": 50,
+      "pointsPerQuest": 100,
+      "pointsPerDecoration": 20,
+      "totalQuests": 5
+    }
+  },
+  "settings": {
+    "window": {
+      "width": 1280,
+      "height": 720,
+      "resizable": true,
+      "title": "Whispering Woods Farm"
+    },
+    "physics": {
+      "enabled": true,
+      "gravity": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "rendering": {
+      "environment": {
+        "background_mode": "canvas",
+        "background_color": "#2d5016"
+      }
+    },
+    "input": {
+      "actions": [
+        {
+          "name": "move_up",
+          "keys": ["W"]
+        },
+        {
+          "name": "move_left",
+          "keys": ["A"]
+        },
+        {
+          "name": "move_down",
+          "keys": ["S"]
+        },
+        {
+          "name": "move_right",
+          "keys": ["D"]
+        },
+        {
+          "name": "plant_interact",
+          "keys": ["Space"]
+        },
+        {
+          "name": "mouse_interact",
+          "mouse": "Left Button"
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "name": "StartScreen",
+      "type": "2D",
+      "path": "res://scenes/StartScreen.tscn",
+      "description": "Cozy start screen with game title, instructions, and start button."
+    },
+    {
+      "name": "Main",
+      "type": "2D",
+      "path": "res://scenes/Main.tscn",
+      "nodes": [
+        {
+          "name": "FarmRoot",
+          "type": "Node2D",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "children": [
+            {
+              "name": "Background",
+              "type": "Sprite2D",
+              "position": {
+                "x": 640,
+                "y": 360
+              },
+              "properties": {
+                "texture": "res://assets/sprites/forest_background.png",
+                "scale": {
+                  "x": 1.0,
+                  "y": 1.0
+                }
+              }
+            },
+            {
+              "name": "FarmManager",
+              "type": "Node2D",
+              "script": "res://scripts/FarmManager.gd"
+            },
+            {
+              "name": "Player",
+              "type": "CharacterBody2D",
+              "position": {
+                "x": 100,
+                "y": 300
+              },
+              "script": "res://scripts/Player.gd",
+              "children": [
+                {
+                  "name": "Sprite2D",
+                  "type": "Sprite2D",
+                  "position": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "properties": {
+                    "texture": "res://assets/sprites/player_farmer.png"
+                  }
+                },
+                {
+                  "name": "CollisionShape2D",
+                  "type": "CollisionShape2D",
+                  "properties": {
+                    "shape": "RectangleShape2D",
+                    "size": {
+                      "x": 32,
+                      "y": 32
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Camera2D",
+              "type": "Camera2D",
+              "position": {
+                "x": 640,
+                "y": 360
+              },
+              "properties": {
+                "enabled": true,
+                "follow_target": "Player"
+              }
+            },
+            {
+              "name": "UI",
+              "type": "CanvasLayer",
+              "children": [
+                {
+                  "name": "ScoreLabel",
+                  "type": "Label",
+                  "position": {
+                    "x": 20,
+                    "y": 20
+                  },
+                  "properties": {
+                    "text": "Score: 0",
+                    "theme": "cozy_theme"
+                  }
+                },
+                {
+                  "name": "QuestLabel",
+                  "type": "Label",
+                  "position": {
+                    "x": 20,
+                    "y": 60
+                  },
+                  "properties": {
+                    "text": "Quests: 0/5",
+                    "theme": "cozy_theme"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "camera": {
+        "type": "Camera2D",
+        "position": {
+          "x": 640,
+          "y": 360
+        },
+        "zoom": {
+          "x": 1.0,
+          "y": 1.0
+        }
+      }
+    },
+    {
+      "name": "VictoryScreen",
+      "type": "2D",
+      "path": "res://scenes/VictoryScreen.tscn",
+      "description": "Victory screen with congratulations, final score, and menu options."
+    },
+    {
+      "name": "DefeatScreen",
+      "type": "2D",
+      "path": "res://scenes/DefeatScreen.tscn",
+      "description": "Defeat screen for when quests fail or crops wilt, with restart options."
+    }
+  ],
+  "assets": {
+    "sprites": [
+      {
+        "name": "player_farmer",
+        "path": "res://assets/sprites/player_farmer.png",
+        "type": "character",
+        "description": "Cute farmer character with cozy outfit, soft colors, whimsical hat."
+      },
+      {
+        "name": "mushroom_crop",
+        "path": "res://assets/sprites/mushroom_crop.png",
+        "type": "object",
+        "description": "Adorable mushroom plant with glowing cap, pastel greens and pinks."
+      },
+      {
+        "name": "talking_mushroom",
+        "path": "res://assets/sprites/talking_mushroom.png",
+        "type": "creature",
+        "description": "Friendly mushroom with expressive eyes and smile, heartwarming design."
+      },
+      {
+        "name": "pest_bug",
+        "path": "res://assets/sprites/pest_bug.png",
+        "type": "enemy",
+        "description": "Cute but mischievous bug, not scary – soft edges, playful."
+      },
+      {
+        "name": "decoration_flower",
+        "path": "res://assets/sprites/decoration_flower.png",
+        "type": "object",
+        "description": "Whimsical flower pot with colorful blooms, cozy farm vibe."
+      },
+      {
+        "name": "forest_background",
+        "path": "res://assets/sprites/forest_background.png",
+        "type": "background",
+        "description": "Lush magical forest with soft lighting, mushrooms, and twinkling lights."
+      }
+    ],
+    "sounds": [
+      {
+        "name": "plant",
+        "path": "res://assets/sounds/plant.wav",
+        "type": "sfx",
+        "description": "Gentle planting sound, like soft earth rustling."
+      },
+      {
+        "name": "harvest",
+        "path": "res://assets/sounds/harvest.wav",
+        "type": "sfx",
+        "description": "Satisfying harvest chime, warm and rewarding."
+      },
+      {
+        "name": "befriend",
+        "path": "res://assets/sounds/befriend_chime.wav",
+        "type": "sfx",
+        "description": "Heartwarming friendship bell, magical tinkle."
+      },
+      {
+        "name": "quest_complete",
+        "path": "res://assets/sounds/quest_complete.wav",
+        "type": "sfx",
+        "description": "Joyful completion fanfare, cozy celebration."
+      }
+    ],
+    "music": [
+      {
+        "name": "cozy_forest",
+        "path": "res://assets/music/cozy_forest.ogg",
+        "description": "Soft, whimsical forest melody with flutes and gentle strings."
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "Player.gd",
+      "path": "res://scripts/Player.gd",
+      "description": "Handles top-down movement with WASD, interaction with Space and mouse."
+    },
+    {
+      "name": "FarmManager.gd",
+      "path": "res://scripts/FarmManager.gd",
+      "description": "Manages planting, befriending, quests, decorating, scoring, and win/lose states."
+    },
+    {
+      "name": "StartScreen.gd",
+      "path": "res://scripts/StartScreen.gd",
+      "description": "Handles start screen logic and scene transition."
+    },
+    {
+      "name": "VictoryScreen.gd",
+      "path": "res://scripts/VictoryScreen.gd",
+      "description": "Handles victory screen with score display and options."
+    },
+    {
+      "name": "DefeatScreen.gd",
+      "path": "res://scripts/DefeatScreen.gd",
+      "description": "Handles defeat screen with restart options."
+    }
+  ],
+  "quests": [
+    {
+      "id": 1,
+      "name": "Plant First Crop",
+      "description": "Plant 3 mushroom crops to help the forest grow.",
+      "objective": "plant_crops",
+      "target": 3,
+      "reward": 100
+    },
+    {
+      "id": 2,
+      "name": "Befriend a Friend",
+      "description": "Talk to and befriend one talking mushroom.",
+      "objective": "befriend_mushrooms",
+      "target": 1,
+      "reward": 150
+    },
+    {
+      "id": 3,
+      "name": "Clear the Weeds",
+      "description": "Remove 2 weed clusters to make space for new growth.",
+      "objective": "remove_weeds",
+      "target": 2,
+      "reward": 120
+    },
+    {
+      "id": 4,
+      "name": "Decorate the Farm",
+      "description": "Place 4 decorative flowers around your farm.",
+      "objective": "place_decorations",
+      "target": 4,
+      "reward": 80
+    },
+    {
+      "id": 5,
+      "name": "Harvest Harmony",
+      "description": "Harvest all planted crops and complete the restoration.",
+      "objective": "harvest_crops",
+      "target": "all",
+      "reward": 200
+    }
+  ]
+}
